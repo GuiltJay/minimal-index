@@ -1,4 +1,4 @@
-const CACHE = "minimal-index-v2";
+const CACHE = "minimal-index-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {

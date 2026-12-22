@@ -1133,7 +1133,9 @@
       star:      '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
       bookmark:  '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
       folder:    '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-      link:      '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+      link:      '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+      shield:    '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      filter:    '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'
     };
 
     const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>';
@@ -1150,7 +1152,21 @@
       { id: "pornpics",   name: "PornPics",   url: "https://www.pornpics.com",                       tag: "pics",      icon: "image",     pinned: false, mirrors: [] },
       { id: "javguru",    name: "JAV.guru",   url: "https://jav.guru",                               tag: "jav",       icon: "compass",   pinned: false, mirrors: [] },
       { id: "missav",     name: "MissAV",     url: "https://missav.ws",                              tag: "jav",       icon: "tv",        pinned: false, mirrors: ["https://missav123.com"] },
-      { id: "javct",      name: "JAVCT",      url: "https://javct.net",                              tag: "jav",       icon: "layers",    pinned: false, mirrors: [] }
+      { id: "javct",      name: "JAVCT",      url: "https://javct.net",                              tag: "jav",       icon: "layers",    pinned: false, mirrors: [] },
+      { id: "hagezi-dns", name: "HaGeZi DNS", url: "https://wurzn.hagezi.org/dns-query",             tag: "adblock",   icon: "globe",     pinned: false, mirrors: [] },
+      { id: "oisd-small", name: "OISD Small", url: "https://small.oisd.nl",                          tag: "adblock",   icon: "shield",    pinned: false, mirrors: ["https://big.oisd.nl"] },
+      { id: "oisd-big",   name: "OISD Big",   url: "https://big.oisd.nl",                            tag: "adblock",   icon: "shield",    pinned: false, mirrors: [] },
+      { id: "hg-promini", name: "HG PRO mini", url: "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/pro.mini.txt", tag: "adblock", icon: "filter", pinned: false, mirrors: ["https://codeberg.org/hagezi/mirror2/raw/branch/main/dns-blocklists/adblock/pro.mini.txt", "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.mini.txt", "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.mini.txt"] },
+      { id: "hg-pro",     name: "HG PRO",     url: "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/pro.txt",       tag: "adblock", icon: "filter", pinned: false, mirrors: ["https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"] },
+      { id: "hg-popups",  name: "HG Popups",  url: "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/popupads.txt",  tag: "adblock", icon: "filter", pinned: false, mirrors: ["https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/popupads.txt", "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/popupads.txt"] },
+      { id: "hg-fake",    name: "HG Fake",    url: "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/fake.txt",      tag: "adblock", icon: "shield", pinned: false, mirrors: ["https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt"] },
+      { id: "anti-ab",    name: "Anti-AB",    url: "https://easylist-downloads.adblockplus.org/antiadblockfilters.txt",                tag: "adblock", icon: "shield", pinned: false, mirrors: [] },
+      { id: "easylist",   name: "EasyList",   url: "https://easylist-downloads.adblockplus.org/easylist.txt",                          tag: "adblock", icon: "filter", pinned: false, mirrors: [] },
+      { id: "easypriv",   name: "EasyPrivacy", url: "https://easylist-downloads.adblockplus.org/easyprivacy.txt",                      tag: "adblock", icon: "filter", pinned: false, mirrors: [] },
+      { id: "fanboy-ann", name: "Fanboy Ann.", url: "https://easylist-downloads.adblockplus.org/fanboy-annoyance.txt",                 tag: "adblock", icon: "filter", pinned: false, mirrors: [] },
+      { id: "ag-popups",  name: "AG Popups",  url: "https://filters.adtidy.org/extension/ublock/filters/19.txt",                       tag: "adblock", icon: "shield", pinned: false, mirrors: [] },
+      { id: "ag-mobile",  name: "AG Mobile",  url: "https://filters.adtidy.org/android/filters/11.txt",                                tag: "adblock", icon: "shield", pinned: false, mirrors: [] },
+      { id: "ubo-ann",    name: "uBO Annoy.", url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/annoyances-others.txt", tag: "adblock", icon: "filter", pinned: false, mirrors: [] }
     ];
 
     const STORE_LINKS = "mi_links_v2";
@@ -1366,6 +1382,20 @@
         });
         popover.appendChild(swap);
       }
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "popover-item";
+      copyBtn.innerHTML = "<span>copy primary url</span><small>⧉</small>";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(item.url);
+        } catch {
+          prompt("Copy URL:", item.url);
+        }
+        closePopover();
+      });
+      popover.appendChild(copyBtn);
 
       const edit = document.createElement("button");
       edit.type = "button";
