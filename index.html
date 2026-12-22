@@ -4,35 +4,53 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0a0a0c" id="metaThemeColor" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Index</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #0a0a0b;
-      --surface: #121215;
-      --surface-hover: #19191e;
-      --well: #1b1b20;
-      --well-hover: #24242b;
-      --border: #202026;
-      --border-hover: #3c3c46;
-      --text: #ececef;
-      --muted: #8a8a93;
-      --subtle: #55555e;
+      --bg: #09090b;
+      --bg-mesh-1: rgba(99, 102, 241, 0.11);
+      --bg-mesh-2: rgba(16, 185, 129, 0.06);
+      --bg-mesh-3: rgba(244, 63, 94, 0.06);
+      --surface: rgba(255, 255, 255, 0.045);
+      --surface-hover: rgba(255, 255, 255, 0.09);
+      --surface-solid: #131317;
+      --surface-elevated: #1a1a20;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-hover: rgba(255, 255, 255, 0.22);
+      --text: #f2f2f5;
+      --muted: #9898a3;
+      --subtle: #60606b;
+      --danger: #f87171;
+      --accent: #f4f4f5;
+      --accent-ink: #0a0a0c;
+      --scrim: rgba(9, 9, 11, 0.55);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     [data-theme="light"] {
-      --bg: #f6f6f4;
-      --surface: #ffffff;
-      --surface-hover: #f0f0eb;
-      --well: #f2f2ee;
-      --well-hover: #e7e7e0;
-      --border: #e3e3dd;
-      --border-hover: #bebeb4;
-      --text: #151517;
-      --muted: #5c5c64;
-      --subtle: #92929b;
+      --bg: #f4f4f1;
+      --bg-mesh-1: rgba(99, 102, 241, 0.09);
+      --bg-mesh-2: rgba(16, 185, 129, 0.07);
+      --bg-mesh-3: rgba(245, 158, 11, 0.06);
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-hover: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-elevated: #f0f0ec;
+      --border: rgba(0, 0, 0, 0.085);
+      --border-hover: rgba(0, 0, 0, 0.24);
+      --text: #141416;
+      --muted: #5a5a63;
+      --subtle: #8c8c96;
+      --danger: #dc2626;
+      --accent: #141416;
+      --accent-ink: #f4f4f1;
+      --scrim: rgba(244, 244, 241, 0.55);
     }
 
     * {
@@ -47,23 +65,78 @@
 
     body {
       font-family: var(--sans);
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.35;
       -webkit-font-smoothing: antialiased;
-      padding: 48px 20px 64px;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    .wrap {
-      max-width: 720px;
+    /* Ambient backdrop layer (mesh + optional custom image + grain) */
+    .bg-layer {
+      position: fixed;
+      inset: -24px;
+      z-index: -3;
+      background:
+        radial-gradient(60% 50% at 18% 12%, var(--bg-mesh-1), transparent 70%),
+        radial-gradient(50% 45% at 82% 18%, var(--bg-mesh-2), transparent 70%),
+        radial-gradient(55% 45% at 50% 92%, var(--bg-mesh-3), transparent 70%),
+        var(--bg);
+      pointer-events: none;
+    }
+
+    .bg-image {
+      position: fixed;
+      inset: -28px;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(var(--bg-blur, 0px));
+      opacity: 0;
+      transition: opacity 0.35s ease, filter 0.2s ease;
+      pointer-events: none;
+    }
+
+    .bg-image.visible {
+      opacity: 1;
+    }
+
+    .bg-dim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg);
+      opacity: var(--bg-dim, 0);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .bg-grain {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    /* Main centered launcher shell */
+    .shell {
+      min-height: 100svh;
+      max-width: 780px;
       margin: 0 auto;
+      padding: 28px 22px 36px;
+      display: flex;
+      flex-direction: column;
     }
 
     header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       margin-bottom: 24px;
     }
 
@@ -73,44 +146,164 @@
       gap: 10px;
     }
 
-    h1 {
-      font-size: 19px;
+    .clock {
+      font-size: 16px;
       font-weight: 560;
       letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
     }
 
-    .count {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--subtle);
-    }
-
-    .theme-btn {
+    .date {
       font-family: var(--mono);
       font-size: 11.5px;
       color: var(--muted);
-      background: transparent;
-      border: 1px solid var(--border);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-pill {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 11px;
       border-radius: 999px;
-      padding: 5px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease;
+      transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
 
-    .theme-btn:hover {
-      border-color: var(--border-hover);
+    .icon-pill.sq {
+      padding: 0;
+      width: 32px;
+    }
+
+    .icon-pill:hover {
       color: var(--text);
+      border-color: var(--border-hover);
+      background: var(--surface-hover);
     }
 
+    .icon-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 26px;
+      padding: 10px 0 28px;
+    }
+
+    /* Pinned quick-access bar */
+    .pinned-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pinned-bar.hidden {
+      display: none;
+    }
+
+    .pin-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px 9px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    }
+
+    .pin-pill:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .pin-pill:focus-visible {
+      outline: none;
+      border-color: var(--text);
+    }
+
+    .pin-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .pin-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pin-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .pin-name {
+      font-size: 13px;
+      font-weight: 560;
+      letter-spacing: -0.01em;
+    }
+
+    .pin-host {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Search & filter bar */
     .controls {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 26px;
     }
 
     .search-wrap {
       position: relative;
+      width: 100%;
+      max-width: 460px;
     }
 
     .search {
@@ -119,11 +312,13 @@
       font-size: 14px;
       color: var(--text);
       background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 44px 10px 14px;
+      border-radius: 999px;
+      padding: 10px 44px 10px 18px;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.14s ease, background 0.14s ease;
     }
 
     .search::placeholder {
@@ -132,18 +327,19 @@
 
     .search:focus {
       border-color: var(--border-hover);
+      background: var(--surface-hover);
     }
 
     .kbd {
       position: absolute;
-      right: 12px;
+      right: 14px;
       top: 50%;
       transform: translateY(-50%);
       font-family: var(--mono);
       font-size: 11px;
       color: var(--subtle);
       border: 1px solid var(--border);
-      border-radius: 4px;
+      border-radius: 5px;
       padding: 1px 6px;
       pointer-events: none;
     }
@@ -151,19 +347,20 @@
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
     }
 
     .chip {
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       background: transparent;
       border: 1px solid transparent;
       border-radius: 999px;
-      padding: 4px 11px;
+      padding: 4px 10px;
       cursor: pointer;
-      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
     }
 
     .chip:hover {
@@ -175,69 +372,404 @@
       color: var(--text);
       background: var(--surface);
       border-color: var(--border-hover);
+      backdrop-filter: blur(10px);
     }
 
+    /* True launcher icon grid — borderless floating squircles */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 20px 12px;
+      justify-items: center;
     }
 
-    .tile {
+    .tile-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 112px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 11px;
-      padding: 20px 10px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+    }
+
+    .tile {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 2px;
       text-decoration: none;
       color: inherit;
-      text-align: center;
-      transition:
-        background 0.14s ease,
-        border-color 0.14s ease,
-        transform 0.12s ease;
+      border-radius: 18px;
+      outline: none;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tile:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-hover);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
     }
 
     .tile:active {
-      transform: translateY(0) scale(0.98);
+      transform: translateY(0) scale(0.95);
     }
 
-    .tile:focus-visible {
-      outline: none;
-      border-color: var(--border-hover);
-      box-shadow: 0 0 0 2px var(--well-hover);
-    }
-
-    .icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: var(--well);
+    .squircle {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
       color: var(--text);
-      transition: background 0.14s ease, border-color 0.14s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
-    .tile:hover .icon-box {
-      background: var(--well-hover);
+    [data-theme="light"] .squircle {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .tile:hover .squircle {
+      background: var(--surface-hover);
       border-color: var(--border-hover);
     }
 
-    .icon-box svg {
-      width: 22px;
-      height: 22px;
+    .tile:focus-visible .squircle {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px var(--border-hover);
+    }
+
+    .squircle svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.55;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .label {
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-align: center;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    [data-theme="light"] .label {
+      text-shadow: none;
+    }
+
+    /* Subtle mirror switcher dot/button */
+    .mirror-btn {
+      position: absolute;
+      top: 0;
+      right: calc(50% - 36px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hover);
+      background: var(--surface-solid);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.88;
+      transition: opacity 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    }
+
+    .mirror-btn:hover {
+      opacity: 1;
+      color: var(--text);
+      transform: scale(1.1);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 40px 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--subtle);
+      text-align: center;
+    }
+
+    footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--subtle);
+    }
+
+    /* Mirror / context popover */
+    .popover {
+      position: fixed;
+      z-index: 60;
+      min-width: 210px;
+      max-width: 290px;
+      padding: 6px;
+      border-radius: 12px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      display: none;
+    }
+
+    .popover.open {
+      display: block;
+    }
+
+    .popover-title {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--subtle);
+      padding: 5px 8px 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .popover-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .popover-item:hover {
+      background: var(--surface-elevated);
+    }
+
+    .popover-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .popover-item small {
+      color: var(--subtle);
+      flex-shrink: 0;
+    }
+
+    /* Settings modal / drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--scrim);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: min(86vh, 720px);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hover);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface-elevated);
+      border-color: var(--border-hover);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pane.active {
+      display: flex;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      outline: none;
+    }
+
+    .textarea {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--border-hover);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-hover);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: opacity 0.12s ease, background 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn.danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .btn.sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    .editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .editor-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .editor-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+    }
+
+    .editor-icon svg {
+      width: 15px;
+      height: 15px;
       stroke: currentColor;
       fill: none;
       stroke-width: 1.6;
@@ -245,151 +777,687 @@
       stroke-linejoin: round;
     }
 
-    .label {
+    .editor-info {
+      min-width: 0;
+    }
+
+    .editor-name {
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--muted);
+      border: 1px solid var(--border-hover);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+
+    .editor-url {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 100%;
     }
 
-    .empty {
-      grid-column: 1 / -1;
-      padding: 44px 12px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--subtle);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      text-align: center;
-    }
-
-    footer {
-      margin-top: 30px;
+    .editor-actions {
       display: flex;
-      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .check-row {
+      display: flex;
       align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .range {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .note {
       font-family: var(--mono);
       font-size: 11px;
       color: var(--subtle);
+      line-height: 1.5;
     }
 
-    @media (max-width: 480px) {
-      body {
-        padding: 30px 14px 48px;
+    .thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .thumb {
+      position: relative;
+      width: 64px;
+      height: 44px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--border-hover);
+      cursor: pointer;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb button {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 6px;
+    }
+
+    .icon-opt {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .icon-opt.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .icon-opt svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .form-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .divider {
+      border-top: 1px solid var(--border);
+      margin: 4px 0;
+    }
+
+    @media (max-width: 500px) {
+      .shell {
+        padding: 20px 14px 28px;
       }
 
       .grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px 6px;
       }
 
-      .tile {
-        padding: 16px 6px 13px;
-        gap: 9px;
+      .squircle {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
       }
 
-      .icon-box {
-        width: 42px;
-        height: 42px;
+      .squircle svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      .mirror-btn {
+        right: calc(50% - 31px);
       }
 
       .label {
-        font-size: 12px;
+        font-size: 11px;
+      }
+
+      .row-2 {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="bg-image" id="bgImage" aria-hidden="true"></div>
+  <div class="bg-dim" id="bgDim" aria-hidden="true"></div>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <div class="shell">
     <header>
       <div class="brand">
-        <h1>Index</h1>
-        <span class="count" id="count"></span>
+        <span class="clock" id="clock">--:--</span>
+        <span class="date" id="date"></span>
       </div>
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle color theme">light</button>
+      <div class="header-actions">
+        <button class="icon-pill sq" id="shuffleBtn" type="button" title="Shuffle background" aria-label="Shuffle background" style="display:none">
+          <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        </button>
+        <button class="icon-pill sq" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme"></button>
+        <button class="icon-pill" id="settingsBtn" type="button" aria-label="Open settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>edit</span>
+        </button>
+      </div>
     </header>
 
-    <section class="controls" aria-label="Filter links">
-      <div class="search-wrap">
-        <input
-          class="search"
-          id="search"
-          type="search"
-          placeholder="Search..."
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <span class="kbd">/</span>
-      </div>
-      <div class="filters" id="filters" role="tablist" aria-label="Categories"></div>
-    </section>
+    <main class="main">
+      <div class="pinned-bar" id="pinnedBar" aria-label="Pinned links"></div>
 
-    <nav class="grid" id="grid" aria-label="Links"></nav>
+      <section class="controls" aria-label="Search and filter">
+        <div class="search-wrap">
+          <input
+            class="search"
+            id="search"
+            type="search"
+            placeholder="Search..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <span class="kbd">/</span>
+        </div>
+        <div class="filters" id="filters" role="tablist" aria-label="Categories"></div>
+      </section>
+
+      <nav class="grid" id="grid" aria-label="Links"></nav>
+    </main>
 
     <footer>
-      <span>/ search · enter open</span>
-      <span id="clock"></span>
+      <span>/ search · arrows move · right-click mirrors</span>
+      <span id="count"></span>
     </footer>
-  </main>
+  </div>
+
+  <!-- Mirror / Quick Menu Popover -->
+  <div class="popover" id="popover" role="menu"></div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="modal-head">
+        <div class="modal-tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-tab="links">links</button>
+          <button class="tab-btn" type="button" data-tab="bg">background</button>
+          <button class="tab-btn" type="button" data-tab="backup">backup</button>
+        </div>
+        <button class="icon-pill sq" id="closeModalBtn" type="button" aria-label="Close settings">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- LINKS PANE -->
+        <div class="pane active" id="pane-links">
+          <div class="form-card" id="linkForm">
+            <div class="row-2">
+              <div class="field">
+                <label for="fName">name</label>
+                <input class="input" id="fName" placeholder="e.g. MissAV" />
+              </div>
+              <div class="field">
+                <label for="fTag">category</label>
+                <input class="input" id="fTag" placeholder="tube / jav / leaks / ..." />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fUrl">primary url</label>
+              <input class="input" id="fUrl" placeholder="https://..." />
+            </div>
+            <div class="field">
+              <label for="fMirrors">mirrors (optional, one per line or comma-separated)</label>
+              <textarea class="textarea" id="fMirrors" style="min-height:54px" placeholder="https://mirror1.example"></textarea>
+            </div>
+            <div class="field">
+              <label>icon</label>
+              <div class="icon-picker" id="iconPicker"></div>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="fPinned" />
+              <span>pin to quick bar at top</span>
+            </label>
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="saveLinkBtn">add link</button>
+              <button class="btn" type="button" id="cancelEditBtn" style="display:none">cancel</button>
+            </div>
+          </div>
+
+          <div class="editor-list" id="editorList"></div>
+        </div>
+
+        <!-- BACKGROUND PANE -->
+        <div class="pane" id="pane-bg">
+          <div class="field">
+            <label for="bgUrls">image urls (one per line)</label>
+            <textarea class="textarea" id="bgUrls" placeholder="https://example.com/wallpaper-1.jpg&#10;https://example.com/wallpaper-2.jpg"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="saveBgUrlsBtn">save urls</button>
+            <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">
+              upload local image(s)
+              <input type="file" id="bgFileInput" accept="image/*" multiple hidden />
+            </label>
+            <button class="btn" type="button" id="bgShuffleNowBtn">shuffle now</button>
+            <button class="btn danger" type="button" id="bgClearBtn">clear all</button>
+          </div>
+
+          <div class="thumbs" id="bgThumbs"></div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label for="bgBlur"><span>blur</span><span id="bgBlurVal">0px</span></label>
+            <input class="range" id="bgBlur" type="range" min="0" max="24" step="1" value="0" />
+          </div>
+          <div class="field">
+            <label for="bgDimRange"><span>dim overlay</span><span id="bgDimVal">45%</span></label>
+            <input class="range" id="bgDimRange" type="range" min="0" max="85" step="1" value="45" />
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="bgAutoRotate" />
+            <span>pick a random background on every load</span>
+          </label>
+          <p class="note">Uploaded images and URLs stay strictly in your browser (IndexedDB / localStorage) and are never uploaded anywhere.</p>
+        </div>
+
+        <!-- BACKUP PANE -->
+        <div class="pane" id="pane-backup">
+          <p class="note">Export your links, mirrors, categories, and settings as JSON, or import a saved file. Changes are saved automatically in localStorage.</p>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="exportBtn">export json</button>
+            <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">
+              import json
+              <input type="file" id="importInput" accept="application/json,.json" hidden />
+            </label>
+            <button class="btn danger" type="button" id="resetLinksBtn">reset defaults</button>
+          </div>
+          <div class="divider"></div>
+          <p class="note"><strong>Privacy tip:</strong> GitHub Pages requires a public repo on free plans. To keep your link list private, deploy this repo privately on Cloudflare Pages and optionally protect it with Cloudflare Access.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const ICONS = {
       play:      '<circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5"/>',
       film:      '<rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="5" x2="7" y2="19"/><line x1="17" y1="5" x2="17" y2="19"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/>',
-      spark:     '<polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>',
       clapper:   '<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M3 10l2.5-5h13L21 10"/><line x1="8" y1="5" x2="10" y2="10"/><line x1="14" y1="5" x2="16" y2="10"/>',
+      spark:     '<polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>',
       archive:   '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="10" y1="13" x2="14" y2="13"/>',
       dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
       droplet:   '<path d="M12 2.7l5.8 6.4a8 8 0 1 1-11.6 0L12 2.7z"/>',
       image:     '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
       compass:   '<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>',
       tv:        '<rect x="3" y="6" width="18" height="12" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/>',
-      layers:    '<polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 12.5 12 17.5 21 12.5"/><polyline points="3 17 12 22 21 17"/>'
+      layers:    '<polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 12.5 12 17.5 21 12.5"/><polyline points="3 17 12 22 21 17"/>',
+      globe:     '<circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+      star:      '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+      bookmark:  '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+      folder:    '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+      link:      '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
     };
 
-    const LINKS = [
-      { name: "Eporner",    url: "https://www.eporner.com",                        tag: "tube",      icon: "play" },
-      { name: "Pornhub",    url: "https://www.pornhub.com",                        tag: "tube",      icon: "film" },
-      { name: "XXXClub",    url: "https://xxxclub.to",                             tag: "tube",      icon: "clapper" },
-      { name: "FPO",        url: "https://fpo.xxx",                                tag: "tube",      icon: "spark" },
-      { name: "LeaksHaven", url: "https://leakshaven.com",                         tag: "leaks",     icon: "archive" },
-      { name: "LinksHub",   url: "https://linkshub.mrspidyxd.workers.dev/dashboard", tag: "dashboard", icon: "dashboard" },
-      { name: "VixenLeaks", url: "https://vixenleaks.com",                         tag: "leaks",     icon: "droplet" },
-      { name: "PornPics",   url: "https://www.pornpics.com",                       tag: "pics",      icon: "image" },
-      { name: "JAV.guru",   url: "https://jav.guru",                               tag: "jav",       icon: "compass" },
-      { name: "MissAV",     url: "https://missav.ws",                              tag: "jav",       icon: "tv" },
-      { name: "JAVCT",      url: "https://javct.net",                              tag: "jav",       icon: "layers" }
+    const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    const DEFAULT_LINKS = [
+      { id: "linkshub",   name: "LinksHub",   url: "https://linkshub.mrspidyxd.workers.dev/dashboard", tag: "dashboard", icon: "dashboard", pinned: true,  mirrors: [] },
+      { id: "eporner",    name: "Eporner",    url: "https://www.eporner.com",                        tag: "tube",      icon: "play",      pinned: false, mirrors: [] },
+      { id: "pornhub",    name: "Pornhub",    url: "https://www.pornhub.com",                        tag: "tube",      icon: "film",      pinned: false, mirrors: [] },
+      { id: "xxxclub",    name: "XXXClub",    url: "https://xxxclub.to",                             tag: "tube",      icon: "clapper",   pinned: false, mirrors: [] },
+      { id: "fpo",        name: "FPO",        url: "https://fpo.xxx",                                tag: "tube",      icon: "spark",     pinned: false, mirrors: [] },
+      { id: "leakshaven", name: "LeaksHaven", url: "https://leakshaven.com",                         tag: "leaks",     icon: "archive",   pinned: false, mirrors: [] },
+      { id: "vixenleaks", name: "VixenLeaks", url: "https://vixenleaks.com",                         tag: "leaks",     icon: "droplet",   pinned: false, mirrors: [] },
+      { id: "pornpics",   name: "PornPics",   url: "https://www.pornpics.com",                       tag: "pics",      icon: "image",     pinned: false, mirrors: [] },
+      { id: "javguru",    name: "JAV.guru",   url: "https://jav.guru",                               tag: "jav",       icon: "compass",   pinned: false, mirrors: [] },
+      { id: "missav",     name: "MissAV",     url: "https://missav.ws",                              tag: "jav",       icon: "tv",        pinned: false, mirrors: ["https://missav123.com"] },
+      { id: "javct",      name: "JAVCT",      url: "https://javct.net",                              tag: "jav",       icon: "layers",    pinned: false, mirrors: [] }
     ];
 
-    const tags = ["all", ...new Set(LINKS.map((l) => l.tag))];
-    let activeTag = "all";
+    const STORE_LINKS = "mi_links_v2";
+    const STORE_THEME = "mi_theme_v2";
+    const STORE_BG    = "mi_bg_v2";
 
+    // IndexedDB helper for uploaded background images
+    const IDB_NAME = "minimal-index-bg";
+    const IDB_STORE = "images";
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE, { keyPath: "id" });
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbGetAll() {
+      try {
+        const db = await openIDB();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => rej(req.error);
+        });
+      } catch {
+        return [];
+      }
+    }
+    async function idbPut(item) {
+      const db = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(item);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbDelete(id) {
+      const db = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbClear() {
+      const db = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    // State
+    function safeUrl(u) {
+      try {
+        const parsed = new URL(u);
+        return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function hostOf(u) {
+      try {
+        const parsed = new URL(u);
+        const p = parsed.pathname === "/" ? "" : parsed.pathname;
+        return parsed.hostname.replace(/^www\./, "") + p;
+      } catch {
+        return u;
+      }
+    }
+
+    function loadLinks() {
+      try {
+        const raw = localStorage.getItem(STORE_LINKS);
+        if (!raw) return structuredClone(DEFAULT_LINKS);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return structuredClone(DEFAULT_LINKS);
+        return parsed.filter((x) => x && x.name && safeUrl(x.url)).map((x) => ({
+          id: x.id || crypto.randomUUID(),
+          name: String(x.name),
+          url: safeUrl(x.url),
+          tag: String(x.tag || "other").toLowerCase(),
+          icon: ICONS[x.icon] ? x.icon : "compass",
+          pinned: Boolean(x.pinned),
+          mirrors: Array.isArray(x.mirrors) ? x.mirrors.map(safeUrl).filter(Boolean) : []
+        }));
+      } catch {
+        return structuredClone(DEFAULT_LINKS);
+      }
+    }
+
+    function saveLinks() {
+      localStorage.setItem(STORE_LINKS, JSON.stringify(links));
+    }
+
+    function loadBgCfg() {
+      try {
+        const raw = localStorage.getItem(STORE_BG);
+        const def = { urls: [], blur: 0, dim: 45, autoRotate: true, lastIndex: 0 };
+        return raw ? { ...def, ...JSON.parse(raw) } : def;
+      } catch {
+        return { urls: [], blur: 0, dim: 45, autoRotate: true, lastIndex: 0 };
+      }
+    }
+
+    function saveBgCfg() {
+      localStorage.setItem(STORE_BG, JSON.stringify(bgCfg));
+    }
+
+    let links = loadLinks();
+    let bgCfg = loadBgCfg();
+    let localImages = []; // [{id, dataUrl}]
+    let activeTag = "all";
+    let editingId = null;
+    let selectedIcon = "compass";
+
+    // DOM refs
+    const pinnedBar = document.getElementById("pinnedBar");
     const gridEl = document.getElementById("grid");
-    const countEl = document.getElementById("count");
     const filtersEl = document.getElementById("filters");
     const searchEl = document.getElementById("search");
+    const countEl = document.getElementById("count");
     const themeBtn = document.getElementById("themeBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
     const clockEl = document.getElementById("clock");
+    const dateEl = document.getElementById("date");
+    const popover = document.getElementById("popover");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const bgImageEl = document.getElementById("bgImage");
+    const bgDimEl = document.getElementById("bgDim");
 
-    function getFiltered() {
+    // Theme
+    const storedTheme = localStorage.getItem(STORE_THEME) || localStorage.getItem("theme");
+    const initialTheme = storedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.innerHTML = t === "dark" ? SUN_SVG : MOON_SVG;
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.content = t === "dark" ? "#09090b" : "#f4f4f1";
+    }
+    applyTheme(initialTheme);
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem(STORE_THEME, next);
+      applyTheme(next);
+    });
+
+    // Clock
+    function tick() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+      dateEl.textContent = now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }).toLowerCase();
+    }
+    tick();
+    setInterval(tick, 15000);
+
+    // Popover for mirrors / quick actions
+    function closePopover() {
+      popover.classList.remove("open");
+      popover.innerHTML = "";
+    }
+
+    function openMirrorPopover(item, anchorRect) {
+      popover.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "popover-title";
+      title.textContent = item.name;
+      popover.appendChild(title);
+
+      const allUrls = [
+        { url: item.url, tag: "primary" },
+        ...(item.mirrors || []).map((u, idx) => ({ url: u, tag: `mirror ${idx + 1}` }))
+      ];
+
+      for (const entry of allUrls) {
+        const a = document.createElement("a");
+        a.className = "popover-item";
+        a.href = entry.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const sp = document.createElement("span");
+        sp.textContent = hostOf(entry.url);
+        const sm = document.createElement("small");
+        sm.textContent = entry.tag;
+        a.append(sp, sm);
+        a.addEventListener("click", closePopover);
+        popover.appendChild(a);
+      }
+
+      if (item.mirrors && item.mirrors.length) {
+        const swap = document.createElement("button");
+        swap.type = "button";
+        swap.className = "popover-item";
+        swap.innerHTML = "<span>promote mirror 1 to primary</span><small>⇄</small>";
+        swap.addEventListener("click", () => {
+          const prev = item.url;
+          item.url = item.mirrors[0];
+          item.mirrors[0] = prev;
+          saveLinks();
+          renderAll();
+          closePopover();
+        });
+        popover.appendChild(swap);
+      }
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "popover-item";
+      edit.innerHTML = "<span>edit link</span><small>✎</small>";
+      edit.addEventListener("click", () => {
+        closePopover();
+        openModal("links");
+        startEditLink(item.id);
+      });
+      popover.appendChild(edit);
+
+      popover.classList.add("open");
+      const pw = popover.offsetWidth || 220;
+      const ph = popover.offsetHeight || 120;
+      const x = Math.min(Math.max(8, anchorRect.left), window.innerWidth - pw - 8);
+      const y = anchorRect.bottom + ph + 10 > window.innerHeight
+        ? Math.max(8, anchorRect.top - ph - 6)
+        : anchorRect.bottom + 6;
+      popover.style.left = `${x}px`;
+      popover.style.top = `${y}px`;
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!popover.contains(e.target) && !e.target.closest(".mirror-btn")) {
+        closePopover();
+      }
+    });
+
+    // Filtering & rendering
+    function getTags() {
+      return ["all", ...new Set(links.map((l) => l.tag || "other"))];
+    }
+
+    function getFilteredGrid() {
       const q = searchEl.value.trim().toLowerCase();
-      return LINKS.filter((item) => {
+      return links.filter((item) => {
+        if (!q && item.pinned && activeTag === "all") return false;
         const matchTag = activeTag === "all" || item.tag === activeTag;
         if (!matchTag) return false;
         if (!q) return true;
         return (
           item.name.toLowerCase().includes(q) ||
           item.url.toLowerCase().includes(q) ||
-          item.tag.toLowerCase().includes(q)
+          item.tag.toLowerCase().includes(q) ||
+          (item.mirrors || []).some((m) => m.toLowerCase().includes(q))
         );
       });
     }
 
+    function renderPinned() {
+      const q = searchEl.value.trim();
+      const pinned = links.filter((l) => l.pinned);
+      pinnedBar.innerHTML = "";
+      if (!pinned.length || q || activeTag !== "all") {
+        pinnedBar.classList.add("hidden");
+        return;
+      }
+      pinnedBar.classList.remove("hidden");
+      for (const item of pinned) {
+        const a = document.createElement("a");
+        a.className = "pin-pill";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          openMirrorPopover(item, a.getBoundingClientRect());
+        });
+
+        const ic = document.createElement("span");
+        ic.className = "pin-icon";
+        ic.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[item.icon] || ICONS.dashboard}</svg>`;
+
+        const tx = document.createElement("div");
+        tx.className = "pin-text";
+        const nm = document.createElement("span");
+        nm.className = "pin-name";
+        nm.textContent = item.name;
+        const hs = document.createElement("span");
+        hs.className = "pin-host";
+        hs.textContent = hostOf(item.url);
+        tx.append(nm, hs);
+
+        a.append(ic, tx);
+        pinnedBar.appendChild(a);
+      }
+    }
+
     function renderFilters() {
+      const tags = getTags();
+      if (!tags.includes(activeTag)) activeTag = "all";
       filtersEl.innerHTML = "";
       for (const tag of tags) {
         const btn = document.createElement("button");
@@ -400,95 +1468,534 @@
         btn.setAttribute("aria-selected", String(tag === activeTag));
         btn.addEventListener("click", () => {
           activeTag = tag;
-          renderFilters();
-          renderGrid();
+          renderAll();
         });
         filtersEl.appendChild(btn);
       }
     }
 
     function renderGrid() {
-      const items = getFiltered();
-      countEl.textContent = `${items.length}/${LINKS.length}`;
+      const items = getFilteredGrid();
       gridEl.innerHTML = "";
+      const visibleTotal = items.length + (!searchEl.value.trim() && activeTag === "all" ? links.filter((l) => l.pinned).length : 0);
+      countEl.textContent = `${visibleTotal}/${links.length}`;
 
       if (!items.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "no matches";
+        empty.textContent = "no matching links";
         gridEl.appendChild(empty);
         return;
       }
 
       for (const item of items) {
+        const wrap = document.createElement("div");
+        wrap.className = "tile-wrap";
+
         const a = document.createElement("a");
         a.className = "tile";
         a.href = item.url;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.title = item.url;
-        a.setAttribute("aria-label", item.name);
+        a.title = hostOf(item.url);
+        a.dataset.id = item.id;
 
-        const iconBox = document.createElement("span");
-        iconBox.className = "icon-box";
-        iconBox.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[item.icon] || ICONS.compass}</svg>`;
+        a.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          openMirrorPopover(item, a.getBoundingClientRect());
+        });
 
-        const label = document.createElement("span");
-        label.className = "label";
-        label.textContent = item.name;
+        const sq = document.createElement("span");
+        sq.className = "squircle";
+        sq.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[item.icon] || ICONS.compass}</svg>`;
 
-        a.append(iconBox, label);
-        gridEl.appendChild(a);
+        const lbl = document.createElement("span");
+        lbl.className = "label";
+        lbl.textContent = item.name;
+
+        a.append(sq, lbl);
+        wrap.appendChild(a);
+
+        if (item.mirrors && item.mirrors.length) {
+          const mb = document.createElement("button");
+          mb.type = "button";
+          mb.className = "mirror-btn";
+          mb.title = `${item.mirrors.length} mirror(s)`;
+          mb.textContent = `+${item.mirrors.length}`;
+          mb.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openMirrorPopover(item, mb.getBoundingClientRect());
+          });
+          wrap.appendChild(mb);
+        }
+
+        gridEl.appendChild(wrap);
       }
     }
 
-    // Theme
-    const storedTheme = localStorage.getItem("theme");
-    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-    const initialTheme = storedTheme || (prefersLight ? "light" : "dark");
-
-    function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      themeBtn.textContent = theme === "dark" ? "light" : "dark";
+    function renderAll() {
+      renderPinned();
+      renderFilters();
+      renderGrid();
+      renderEditorList();
     }
 
-    applyTheme(initialTheme);
-    themeBtn.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      localStorage.setItem("theme", next);
-      applyTheme(next);
+    // Keyboard navigation (/, Esc, Enter, Arrow keys across grid)
+    searchEl.addEventListener("input", () => {
+      renderPinned();
+      renderGrid();
     });
 
-    // Search & keyboard shortcuts
-    searchEl.addEventListener("input", renderGrid);
     searchEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
-        const first = getFiltered()[0];
+        const first = getFilteredGrid()[0] || links.find((l) => l.pinned);
         if (first) window.open(first.url, "_blank", "noopener,noreferrer");
       } else if (e.key === "Escape") {
         searchEl.value = "";
+        renderPinned();
         renderGrid();
         searchEl.blur();
+      } else if (e.key === "ArrowDown") {
+        const firstTile = gridEl.querySelector(".tile");
+        if (firstTile) { e.preventDefault(); firstTile.focus(); }
       }
     });
 
+    function getGridCols() {
+      const tiles = [...gridEl.querySelectorAll(".tile")];
+      if (tiles.length < 2) return 1;
+      const top0 = tiles[0].getBoundingClientRect().top;
+      const count = tiles.findIndex((el) => Math.abs(el.getBoundingClientRect().top - top0) > 8);
+      return count === -1 ? tiles.length : count;
+    }
+
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (modalBackdrop.classList.contains("open")) closeModal();
+        else closePopover();
+        return;
+      }
+      if (modalBackdrop.classList.contains("open")) return;
+
       if (e.key === "/" && document.activeElement !== searchEl && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         searchEl.focus();
+        return;
+      }
+
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) && document.activeElement !== searchEl) {
+        const tiles = [...gridEl.querySelectorAll(".tile")];
+        if (!tiles.length) return;
+        const idx = tiles.indexOf(document.activeElement);
+        e.preventDefault();
+        if (idx === -1) {
+          tiles[0].focus();
+          return;
+        }
+        const cols = getGridCols();
+        let next = idx;
+        if (e.key === "ArrowRight") next = Math.min(tiles.length - 1, idx + 1);
+        if (e.key === "ArrowLeft")  next = Math.max(0, idx - 1);
+        if (e.key === "ArrowDown")  next = Math.min(tiles.length - 1, idx + cols);
+        if (e.key === "ArrowUp")    next = Math.max(0, idx - cols);
+        tiles[next].focus();
       }
     });
 
-    // Clock
-    function tick() {
-      const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    // Modal & tabs
+    function openModal(tab = "links") {
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      switchTab(tab);
     }
-    tick();
-    setInterval(tick, 30000);
 
-    renderFilters();
-    renderGrid();
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      resetForm();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("active", p.id === `pane-${tab}`));
+    }
+
+    settingsBtn.addEventListener("click", () => openModal("links"));
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+
+    // Link editor
+    const fName = document.getElementById("fName");
+    const fTag = document.getElementById("fTag");
+    const fUrl = document.getElementById("fUrl");
+    const fMirrors = document.getElementById("fMirrors");
+    const fPinned = document.getElementById("fPinned");
+    const iconPicker = document.getElementById("iconPicker");
+    const saveLinkBtn = document.getElementById("saveLinkBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const editorList = document.getElementById("editorList");
+
+    function renderIconPicker() {
+      iconPicker.innerHTML = "";
+      for (const [key, svg] of Object.entries(ICONS)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "icon-opt" + (selectedIcon === key ? " active" : "");
+        b.title = key;
+        b.innerHTML = `<svg viewBox="0 0 24 24">${svg}</svg>`;
+        b.addEventListener("click", () => {
+          selectedIcon = key;
+          renderIconPicker();
+        });
+        iconPicker.appendChild(b);
+      }
+    }
+
+    function resetForm() {
+      editingId = null;
+      fName.value = "";
+      fTag.value = "";
+      fUrl.value = "";
+      fMirrors.value = "";
+      fPinned.checked = false;
+      selectedIcon = "compass";
+      saveLinkBtn.textContent = "add link";
+      cancelEditBtn.style.display = "none";
+      renderIconPicker();
+    }
+
+    function startEditLink(id) {
+      const item = links.find((l) => l.id === id);
+      if (!item) return;
+      editingId = id;
+      fName.value = item.name;
+      fTag.value = item.tag;
+      fUrl.value = item.url;
+      fMirrors.value = (item.mirrors || []).join("\n");
+      fPinned.checked = Boolean(item.pinned);
+      selectedIcon = item.icon || "compass";
+      saveLinkBtn.textContent = "save changes";
+      cancelEditBtn.style.display = "inline-flex";
+      renderIconPicker();
+      fName.focus();
+    }
+
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    saveLinkBtn.addEventListener("click", () => {
+      const name = fName.value.trim();
+      const rawUrl = fUrl.value.trim();
+      const url = safeUrl(/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`);
+      if (!name || !url) {
+        alert("Please enter a valid name and URL.");
+        return;
+      }
+      const tag = (fTag.value.trim() || "other").toLowerCase();
+      const mirrors = fMirrors.value
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => safeUrl(/^https?:\/\//i.test(s) ? s : `https://${s}`))
+        .filter(Boolean);
+
+      if (editingId) {
+        const item = links.find((l) => l.id === editingId);
+        if (item) {
+          Object.assign(item, { name, url, tag, icon: selectedIcon, pinned: fPinned.checked, mirrors });
+        }
+      } else {
+        links.push({ id: crypto.randomUUID(), name, url, tag, icon: selectedIcon, pinned: fPinned.checked, mirrors });
+      }
+      saveLinks();
+      resetForm();
+      renderAll();
+    });
+
+    function renderEditorList() {
+      editorList.innerHTML = "";
+      links.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "editor-row";
+
+        const ic = document.createElement("div");
+        ic.className = "editor-icon";
+        ic.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[item.icon] || ICONS.compass}</svg>`;
+
+        const info = document.createElement("div");
+        info.className = "editor-info";
+        const nm = document.createElement("div");
+        nm.className = "editor-name";
+        nm.textContent = item.name;
+        if (item.pinned) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = "pinned";
+          nm.appendChild(b);
+        }
+        if (item.mirrors && item.mirrors.length) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = `+${item.mirrors.length}`;
+          nm.appendChild(b);
+        }
+        const ur = document.createElement("div");
+        ur.className = "editor-url";
+        ur.textContent = `${item.tag} · ${hostOf(item.url)}`;
+        info.append(nm, ur);
+
+        const acts = document.createElement("div");
+        acts.className = "editor-actions";
+
+        const up = document.createElement("button");
+        up.type = "button"; up.className = "btn sm"; up.textContent = "↑"; up.disabled = idx === 0;
+        up.addEventListener("click", () => {
+          [links[idx - 1], links[idx]] = [links[idx], links[idx - 1]];
+          saveLinks(); renderAll();
+        });
+
+        const dn = document.createElement("button");
+        dn.type = "button"; dn.className = "btn sm"; dn.textContent = "↓"; dn.disabled = idx === links.length - 1;
+        dn.addEventListener("click", () => {
+          [links[idx + 1], links[idx]] = [links[idx], links[idx + 1]];
+          saveLinks(); renderAll();
+        });
+
+        const ed = document.createElement("button");
+        ed.type = "button"; ed.className = "btn sm"; ed.textContent = "edit";
+        ed.addEventListener("click", () => startEditLink(item.id));
+
+        const dl = document.createElement("button");
+        dl.type = "button"; dl.className = "btn sm danger"; dl.textContent = "×";
+        dl.addEventListener("click", () => {
+          links = links.filter((l) => l.id !== item.id);
+          if (editingId === item.id) resetForm();
+          saveLinks(); renderAll();
+        });
+
+        acts.append(up, dn, ed, dl);
+        row.append(ic, info, acts);
+        editorList.appendChild(row);
+      });
+    }
+
+    // Background manager
+    const bgUrlsEl = document.getElementById("bgUrls");
+    const saveBgUrlsBtn = document.getElementById("saveBgUrlsBtn");
+    const bgFileInput = document.getElementById("bgFileInput");
+    const bgShuffleNowBtn = document.getElementById("bgShuffleNowBtn");
+    const bgClearBtn = document.getElementById("bgClearBtn");
+    const bgThumbs = document.getElementById("bgThumbs");
+    const bgBlur = document.getElementById("bgBlur");
+    const bgBlurVal = document.getElementById("bgBlurVal");
+    const bgDimRange = document.getElementById("bgDimRange");
+    const bgDimVal = document.getElementById("bgDimVal");
+    const bgAutoRotate = document.getElementById("bgAutoRotate");
+
+    function getAllBgSources() {
+      return [
+        ...bgCfg.urls.map((u) => ({ type: "url", src: u })),
+        ...localImages.map((img) => ({ type: "local", id: img.id, src: img.dataUrl }))
+      ];
+    }
+
+    function applyBgVisuals() {
+      document.documentElement.style.setProperty("--bg-blur", `${bgCfg.blur}px`);
+      document.documentElement.style.setProperty("--bg-dim", String(bgCfg.dim / 100));
+      bgBlur.value = String(bgCfg.blur);
+      bgBlurVal.textContent = `${bgCfg.blur}px`;
+      bgDimRange.value = String(bgCfg.dim);
+      bgDimVal.textContent = `${bgCfg.dim}%`;
+      bgAutoRotate.checked = Boolean(bgCfg.autoRotate);
+      bgUrlsEl.value = bgCfg.urls.join("\n");
+    }
+
+    function showBgAt(idx) {
+      const all = getAllBgSources();
+      shuffleBtn.style.display = all.length > 1 ? "inline-flex" : "none";
+      if (!all.length) {
+        bgImageEl.style.backgroundImage = "";
+        bgImageEl.classList.remove("visible");
+        return;
+      }
+      const safeIdx = ((idx % all.length) + all.length) % all.length;
+      bgCfg.lastIndex = safeIdx;
+      saveBgCfg();
+      bgImageEl.style.backgroundImage = `url("${all[safeIdx].src.replace(/"/g, "%22")}")`;
+      bgImageEl.classList.add("visible");
+    }
+
+    function shuffleBg() {
+      const all = getAllBgSources();
+      if (!all.length) return showBgAt(0);
+      if (all.length === 1) return showBgAt(0);
+      let next = bgCfg.lastIndex;
+      while (next === bgCfg.lastIndex) next = Math.floor(Math.random() * all.length);
+      showBgAt(next);
+    }
+
+    function renderThumbs() {
+      bgThumbs.innerHTML = "";
+      for (const img of localImages) {
+        const box = document.createElement("div");
+        box.className = "thumb";
+        const el = document.createElement("img");
+        el.src = img.dataUrl;
+        el.alt = "background preview";
+        el.addEventListener("click", () => {
+          const all = getAllBgSources();
+          const i = all.findIndex((x) => x.id === img.id);
+          if (i >= 0) showBgAt(i);
+        });
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "×";
+        rm.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await idbDelete(img.id);
+          localImages = localImages.filter((x) => x.id !== img.id);
+          renderThumbs();
+          showBgAt(bgCfg.lastIndex);
+        });
+        box.append(el, rm);
+        bgThumbs.appendChild(box);
+      }
+    }
+
+    saveBgUrlsBtn.addEventListener("click", () => {
+      bgCfg.urls = bgUrlsEl.value
+        .split(/\n+/)
+        .map((s) => s.trim())
+        .map(safeUrl)
+        .filter(Boolean);
+      saveBgCfg();
+      showBgAt(0);
+    });
+
+    bgFileInput.addEventListener("change", async () => {
+      const files = [...(bgFileInput.files || [])];
+      for (const file of files) {
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = () => rej(r.error);
+          r.readAsDataURL(file);
+        });
+        const entry = { id: crypto.randomUUID(), dataUrl };
+        await idbPut(entry);
+        localImages.push(entry);
+      }
+      bgFileInput.value = "";
+      renderThumbs();
+      showBgAt(getAllBgSources().length - 1);
+    });
+
+    bgShuffleNowBtn.addEventListener("click", shuffleBg);
+    shuffleBtn.addEventListener("click", shuffleBg);
+
+    bgClearBtn.addEventListener("click", async () => {
+      bgCfg.urls = [];
+      bgCfg.lastIndex = 0;
+      saveBgCfg();
+      await idbClear();
+      localImages = [];
+      bgUrlsEl.value = "";
+      renderThumbs();
+      showBgAt(0);
+    });
+
+    bgBlur.addEventListener("input", () => {
+      bgCfg.blur = Number(bgBlur.value);
+      saveBgCfg();
+      applyBgVisuals();
+    });
+
+    bgDimRange.addEventListener("input", () => {
+      bgCfg.dim = Number(bgDimRange.value);
+      saveBgCfg();
+      applyBgVisuals();
+    });
+
+    bgAutoRotate.addEventListener("change", () => {
+      bgCfg.autoRotate = bgAutoRotate.checked;
+      saveBgCfg();
+    });
+
+    // Backup / Export / Import
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = { version: 2, links, bg: bgCfg };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "minimal-index-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.links)) {
+          links = data.links.filter((x) => x && x.name && safeUrl(x.url)).map((x) => ({
+            id: x.id || crypto.randomUUID(),
+            name: String(x.name),
+            url: safeUrl(x.url),
+            tag: String(x.tag || "other").toLowerCase(),
+            icon: ICONS[x.icon] ? x.icon : "compass",
+            pinned: Boolean(x.pinned),
+            mirrors: Array.isArray(x.mirrors) ? x.mirrors.map(safeUrl).filter(Boolean) : []
+          }));
+          saveLinks();
+        }
+        if (data.bg && typeof data.bg === "object") {
+          bgCfg = { ...bgCfg, ...data.bg };
+          saveBgCfg();
+          applyBgVisuals();
+          showBgAt(bgCfg.lastIndex);
+        }
+        renderAll();
+      } catch {
+        alert("Invalid JSON backup file.");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("resetLinksBtn").addEventListener("click", () => {
+      if (!confirm("Reset all links back to defaults?")) return;
+      links = structuredClone(DEFAULT_LINKS);
+      saveLinks();
+      resetForm();
+      renderAll();
+    });
+
+    // Init
+    (async () => {
+      renderIconPicker();
+      renderAll();
+      applyBgVisuals();
+      localImages = await idbGetAll();
+      renderThumbs();
+      const all = getAllBgSources();
+      if (all.length) {
+        if (bgCfg.autoRotate && all.length > 1) shuffleBg();
+        else showBgAt(bgCfg.lastIndex);
+      }
+    })();
+
+    // Service worker for PWA (network-first for HTML so updates never get stuck)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
